@@ -17,7 +17,14 @@
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <meta name="theme-color" content="#0f1115" />
+    <meta name="theme-color" content="#86b0cb" />
+    <script>
+      // Put a saved theme on before the first paint.
+      try {
+        var t = JSON.parse(localStorage.getItem('lfw.theme'));
+        if (/^(hall|carbon|rosewood|night|pine)$/.test(t)) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Lichess Friend Watcher" />
@@ -100,35 +107,49 @@
   <body>
     <div id="root">
       <!-- Static first paint for crawlers and no-JS visitors. React replaces it with the same content. -->
-      <div class="app">
-        <header class="header">
-          <div class="header__brand">
-            <span class="header__logo" aria-hidden="true">♞</span>
-            <div>
-              <h1 class="header__title">Lichess Friend Watcher</h1>
-              <p class="header__subtitle">Live status and stats for any Lichess player</p>
-            </div>
-          </div>
-        </header>
-        <main class="main">
-          <section class="card">
-            <h2 class="card__title">How it works</h2>
-            <p class="intro">
-              Type any Lichess username to see if they are online or mid-game, spectate with one click, and follow
-              their session record, tilt meter, rating trend and openings. Spectating only: no moves, engine lines or
-              advice.
+      <main class="hall">
+        <div class="hall__desk">
+          <div class="hall__tools"></div>
+          <div class="hall__intro">
+            <h1 class="hall__title">Lichess Friend Watcher</h1>
+            <p class="hall__copy">
+              See when a player is online, when their next game starts, and how their session is going. No moves,
+              no engine, no advice.
             </p>
-            <noscript><p class="intro">Lichess Friend Watcher needs JavaScript to load live data.</p></noscript>
-          </section>
-        </main>
-        <footer class="site-footer">
-          <p class="site-footer__credit">Built by <a href="https://idontreallyknow-20.github.io" rel="author">Joseph Leung</a></p>
-          <p>
-            Joseph Wah Sing Leung is a retired national-level chess player from Richmond Hill, Ontario, and the founder
-            of Daily Brief HQ.
-          </p>
-        </footer>
-      </div>
+            <p>
+              Type any Lichess username to follow their session record, tilt meter, rating trend and openings, or pick
+              one of the top games on Lichess right now.
+            </p>
+            <noscript><p><strong>Lichess Friend Watcher needs JavaScript to load live data.</strong></p></noscript>
+          </div>
+          <p class="hall__key"></p>
+        </div>
+        <ul class="wall" aria-hidden="true">
+          <li class="wall__cell square square--light" aria-hidden="true"></li>
+          <li class="wall__cell square square--dark" aria-hidden="true"></li>
+          <li class="wall__cell square square--light" aria-hidden="true"></li>
+          <li class="wall__cell square square--dark" aria-hidden="true"></li>
+          <li class="wall__cell square square--dark" aria-hidden="true"></li>
+          <li class="wall__cell square square--light" aria-hidden="true"></li>
+          <li class="wall__cell square square--dark" aria-hidden="true"></li>
+          <li class="wall__cell square square--light" aria-hidden="true"></li>
+          <li class="wall__cell square square--light" aria-hidden="true"></li>
+          <li class="wall__cell square square--dark" aria-hidden="true"></li>
+          <li class="wall__cell square square--light" aria-hidden="true"></li>
+          <li class="wall__cell square square--dark" aria-hidden="true"></li>
+          <li class="wall__cell square square--dark" aria-hidden="true"></li>
+          <li class="wall__cell square square--light" aria-hidden="true"></li>
+          <li class="wall__cell square square--dark" aria-hidden="true"></li>
+          <li class="wall__cell square square--light" aria-hidden="true"></li>
+        </ul>
+      </main>
+      <footer class="site-footer">
+        <p class="site-footer__credit">Built by <a href="https://idontreallyknow-20.github.io" rel="author">Joseph Leung</a></p>
+        <p>
+          Joseph Wah Sing Leung is a retired national-level chess player from Richmond Hill, Ontario, and the founder of
+          Daily Brief HQ.
+        </p>
+      </footer>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

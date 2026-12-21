@@ -18,11 +18,9 @@ export function SiteFooter() {
         <a href="https://github.com/idontreallyknow-20/lichess-friend-watcher" target="_blank" rel="noopener noreferrer">
           Source on GitHub
         </a>
-        <span aria-hidden="true">·</span>
         <a href="https://dailybriefhq.com" target="_blank" rel="noopener noreferrer">
           Daily Brief HQ
         </a>
-        <span aria-hidden="true">·</span>
         <span>Not affiliated with lichess.org</span>
       </p>
     </footer>

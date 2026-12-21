@@ -1,14 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 /**
  * useState backed by localStorage. Persists JSON-serializable values and keeps
- * working (in-memory only) if storage is unavailable.
+ * working (in-memory only) if storage is unavailable. `migrate` turns whatever
+ * an older version saved into a value this version understands.
  */
-export function useLocalStorage<T>(key: string, initialValue: T) {
+export function useLocalStorage<T>(key: string, initialValue: T, migrate?: (saved: unknown) => T) {
   const [value, setValue] = useState<T>(() => {
     try {
       const raw = window.localStorage.getItem(key);
-      return raw !== null ? (JSON.parse(raw) as T) : initialValue;
+      if (raw === null) return initialValue;
+      const saved: unknown = JSON.parse(raw);
+      return migrate ? migrate(saved) : (saved as T);
     } catch {
       return initialValue;
     }
@@ -22,7 +25,5 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
     }
   }, [key, value]);
 
-  const reset = useCallback(() => setValue(initialValue), [initialValue]);
-
-  return [value, setValue, reset] as const;
+  return [value, setValue] as const;
 }

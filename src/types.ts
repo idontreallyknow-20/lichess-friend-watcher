@@ -37,6 +37,16 @@ export interface GameRecord {
   endTime: number;
 }
 
+/** One featured game from Lichess TV. The API names one of the two players. */
+export interface TvGame {
+  channel: string;
+  gameId: string;
+  name: string;
+  title: string | null;
+  rating: number | null;
+  color: GameColor;
+}
+
 /** Aggregated win/loss/draw stats over a set of games. */
 export interface StatBlock {
   wins: number;

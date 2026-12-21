@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
 
 /**
- * Small always-visible "Install app" button. When the browser exposes a native
+ * Small "Install app" button. When the browser exposes a native
  * install prompt we trigger it directly; otherwise (iOS Safari, or browsers
  * that haven't offered the prompt yet) we show a short how-to instead.
  */
@@ -23,27 +23,21 @@ export function InstallButton() {
 
   return (
     <div className="install">
-      <button
-        className="btn btn--primary btn--sm"
-        onClick={handleClick}
-        aria-expanded={showHelp}
-        title="Install this app on your device"
-      >
-        ⤓ Install app
+      <button className="link" onClick={handleClick} aria-expanded={canInstall ? undefined : showHelp}>
+        Install app
       </button>
       {showHelp && !canInstall && (
-        <div className="install__help" role="dialog" aria-label="How to install">
+        <div className="install__help square square--light">
           {iosSafari ? (
-            <p className="install__help-text">
+            <p>
               Tap the <strong>Share</strong> icon, then <strong>Add to Home Screen</strong>.
             </p>
           ) : (
-            <p className="install__help-text">
-              Use your browser's install icon in the address bar, or its menu →{' '}
-              <strong>Install app</strong>.
+            <p>
+              Use the install icon in the address bar, or <strong>Install app</strong> in the browser menu.
             </p>
           )}
-          <button className="btn btn--ghost btn--sm" onClick={() => setShowHelp(false)}>
+          <button className="btn" onClick={() => setShowHelp(false)}>
             Got it
           </button>
         </div>

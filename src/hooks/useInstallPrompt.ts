@@ -14,7 +14,7 @@ export interface InstallPromptState {
   canInstall: boolean;
   /** True when the app is already running as an installed PWA. */
   installed: boolean;
-  /** iOS Safari can't fire an install prompt — the user must add it manually. */
+  /** iOS Safari can't fire an install prompt, so the user must add it manually. */
   iosSafari: boolean;
   /** Triggers the native install prompt. Resolves once the user has chosen. */
   install: () => Promise<void>;
