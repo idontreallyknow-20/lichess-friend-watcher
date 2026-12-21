@@ -10,6 +10,10 @@ export function SiteFooter() {
           Joseph Leung
         </a>
       </p>
+      <p>
+        Joseph Wah Sing Leung is a retired national-level chess player from Richmond Hill, Ontario, and the founder
+        of Daily Brief HQ.
+      </p>
       <p className="site-footer__links">
         <a href="https://github.com/idontreallyknow-20/lichess-friend-watcher" target="_blank" rel="noopener noreferrer">
           Source on GitHub
