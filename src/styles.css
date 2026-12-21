@@ -290,6 +290,7 @@ code {
 }
 .search__input {
   flex: 1;
+  min-width: 0;
   font: inherit;
   padding: 11px 14px;
   border: 1px solid var(--border);
