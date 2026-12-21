@@ -20,8 +20,8 @@ function showNotification(title: string, url?: string, tag?: string): void {
 
   const options: NotificationOptions = {
     tag,
-    icon: '/favicon.svg',
-    badge: '/favicon.svg',
+    icon: './favicon.svg',
+    badge: './favicon.svg',
     data: url ? { url } : undefined,
   };
 
@@ -36,7 +36,7 @@ function showNotification(title: string, url?: string, tag?: string): void {
 
 function fallbackNotification(title: string, url?: string, tag?: string): void {
   try {
-    const n = new Notification(title, { tag, icon: '/favicon.svg' });
+    const n = new Notification(title, { tag, icon: './favicon.svg' });
     if (url) {
       n.onclick = () => {
         window.open(url, '_blank', 'noopener');

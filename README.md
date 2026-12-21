@@ -4,7 +4,7 @@ A spectator dashboard for any Lichess player. Type a username to see if they're
 online or mid-game, spectate with one click, get an alert when they start a
 game, and follow their session record, tilt meter, rating trend and openings.
 
-Live at **[lichess-friend-watcher.vercel.app](https://lichess-friend-watcher.vercel.app)**.
+Live at **[lichess-friend-watcher.vercel.app](https://idontreallyknow-20.github.io/lichess-friend-watcher)**.
 
 Spectating only: the app never fetches moves or evaluations and gives no chess
 advice. "Spectate" hands you off to lichess.org for the board.
@@ -40,5 +40,5 @@ it running with pm2, fill in `ecosystem.config.cjs` and run
 
 ## Credit
 
-Built by [Joseph Leung](https://josephleung-site.vercel.app). Not affiliated
+Built by [Joseph Leung](https://idontreallyknow-20.github.io). Not affiliated
 with lichess.org.

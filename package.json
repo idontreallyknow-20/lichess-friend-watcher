@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Spectator dashboard for any Lichess player: live status, game alerts, session stats, tilt meter, rating trend and openings. Spectating only, no chess advice.",
-  "author": "Joseph Leung (https://josephleung-site.vercel.app)",
-  "homepage": "https://lichess-friend-watcher.vercel.app",
+  "author": "Joseph Leung (https://idontreallyknow-20.github.io)",
+  "homepage": "https://idontreallyknow-20.github.io/lichess-friend-watcher",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",

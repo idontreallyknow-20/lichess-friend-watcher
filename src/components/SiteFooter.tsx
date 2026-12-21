@@ -1,4 +1,4 @@
-export const HUB_URL = 'https://josephleung-site.vercel.app';
+export const HUB_URL = 'https://idontreallyknow-20.github.io';
 
 /** Site credit linking back to the author's hub site. */
 export function SiteFooter() {
