@@ -7,8 +7,12 @@ session record, tilt meter, rating trend and openings.
 
 Live at **[idontreallyknow-20.github.io/lichess-friend-watcher](https://idontreallyknow-20.github.io/lichess-friend-watcher)**.
 
-Spectating only: the app never fetches moves or evaluations and gives no chess
-advice. "Spectate" hands you off to lichess.org for the board.
+The home page plays the top game on Lichess TV on a 3D board, move by move, from
+the public TV stream. The board loads on its own after the page, and a browser
+without WebGL still gets both players and their clocks.
+
+Spectating only: the app has no engine, never fetches evaluations and gives no
+chess advice. For the player you follow it shows results, not moves. "Spectate" hands you off to lichess.org for the board.
 
 Every square is a game: light when the player has White, dark when they have
 Black, marked 1, ½ or 0 once it is over. Add `?example` to the address for the

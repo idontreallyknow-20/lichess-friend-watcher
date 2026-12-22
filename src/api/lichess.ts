@@ -1,4 +1,4 @@
-import type { GameRecord, Profile, RatingHistorySeries, TvGame, UserStatus } from '../types';
+import type { GameRecord, Profile, RatingHistorySeries, TvFeedGame, TvFeedPlayer, TvGame, UserStatus } from '../types';
 import { formatTimeControl, parseGame } from '../utils/games';
 import { speedLabel } from '../utils/speeds';
 
@@ -291,4 +291,58 @@ export async function fetchRecentGames(
     if (record) games.push(record);
   }
   return games;
+}
+
+type FeedUpdate = (was: TvFeedGame | null) => TvFeedGame | null;
+
+function readFeedLine(line: string): FeedUpdate | null {
+  const { t, d } = JSON.parse(line);
+  const at = Date.now();
+  if (t === 'featured') {
+    const player = (color: string): TvFeedPlayer => {
+      const p = d.players?.find((x: { color: string }) => x.color === color);
+      return { name: p?.user?.name ?? 'Anonymous', title: p?.user?.title ?? null, rating: p?.rating ?? null, seconds: p?.seconds ?? 0 };
+    };
+    const game: TvFeedGame = {
+      id: d.id,
+      orientation: d.orientation === 'black' ? 'black' : 'white',
+      white: player('white'),
+      black: player('black'),
+      fen: d.fen,
+      lastMove: null,
+      at,
+    };
+    return () => game;
+  }
+  if (t === 'fen') {
+    return (was) =>
+      was && {
+        ...was,
+        fen: d.fen,
+        lastMove: d.lm ?? null,
+        white: { ...was.white, seconds: d.wc ?? was.white.seconds },
+        black: { ...was.black, seconds: d.bc ?? was.black.seconds },
+        at,
+      };
+  }
+  return null;
+}
+
+/** Follows the main Lichess TV game. Resolves when Lichess closes the stream. */
+export async function streamTvFeed(signal: AbortSignal, onUpdate: (update: FeedUpdate) => void): Promise<void> {
+  const res = await request(`${BASE}/api/tv/feed`, { signal });
+  if (!res.ok || !res.body) throw new LichessError(`Lichess answered with an error (${res.status}).`, res.status);
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let rest = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return;
+    const lines = (rest + value).split('\n');
+    rest = lines.pop() ?? '';
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      const update = readFeedLine(line);
+      if (update) onUpdate(update);
+    }
+  }
 }
