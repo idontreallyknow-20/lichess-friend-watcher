@@ -3,7 +3,7 @@ import type { GameRecord } from '../types';
 import { formatDateTime, formatPoints, formatSigned } from '../utils/format';
 import { isSampleId } from '../utils/names';
 import { computeStats } from '../utils/stats';
-import { GameSquare } from './GameSquare';
+import { GameChip } from './GameChip';
 
 interface GamesBoardProps {
   games: GameRecord[];
@@ -13,7 +13,7 @@ interface GamesBoardProps {
 
 const PREVIEW = 14;
 
-/** The last 64 games as the 64 squares of a board, and the full list beside it. */
+/** The recent games as a run of results, and the full list beside it. */
 export function GamesBoard({ games, loading, error }: GamesBoardProps) {
   const [showAll, setShowAll] = useState(false);
   const board = games.slice(0, 64);
@@ -23,7 +23,7 @@ export function GamesBoard({ games, loading, error }: GamesBoardProps) {
   return (
     <section className="block" id="games" aria-labelledby="h-games">
       <h2 className="block__title" id="h-games">
-        {games.length >= 64 ? 'The last 64 games' : 'Recent games'}
+        Recent games
       </h2>
       {error && (
         <p className="note" role="alert">
@@ -38,12 +38,12 @@ export function GamesBoard({ games, loading, error }: GamesBoardProps) {
           <div className="games__board">
             <div className="board" aria-hidden="true">
               {board.map((g) => (
-                <GameSquare key={g.id} game={g} />
+                <GameChip key={g.id} game={g} />
               ))}
             </div>
             <p className="note">
-              {formatPoints(stats.wins, stats.draws)} out of {stats.total}, newest at the top left. 1 is a win, ½ a draw, 0
-              a loss. The square is the colour they played.
+              {formatPoints(stats.wins, stats.draws)} out of the last {stats.total}, newest first. 1 is a win, ½ a draw, 0 a
+              loss.
             </p>
           </div>
           <div className="games__list">
@@ -64,7 +64,7 @@ export function GamesBoard({ games, loading, error }: GamesBoardProps) {
                   {rows.map((g) => (
                     <tr key={g.id}>
                       <td>
-                        <GameSquare game={g} />
+                        <GameChip game={g} />
                       </td>
                       <th scope="row">
                         {isSampleId(g.id) ? (

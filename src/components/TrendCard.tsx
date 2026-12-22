@@ -214,13 +214,20 @@ function Chart({ points }: { points: Point[] }) {
             </text>
           ) : null,
         )}
+        <defs>
+          <linearGradient id="under-line" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="var(--live)" stopOpacity="0.28" />
+            <stop offset="1" stopColor="var(--live)" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d={`${line}V${H - PAD.bottom}H${PAD.left}Z`} fill="url(#under-line)" />
         <path d={line} className="chart__line" />
         {shown && <line x1={x(shown.date)} x2={x(shown.date)} y1={PAD.top} y2={H - PAD.bottom} className="chart__cross" />}
-        <rect x={x(focus.date) - 5} y={y(focus.rating) - 5} width="10" height="10" className="chart__dot" />
+        <circle cx={x(focus.date)} cy={y(focus.rating)} r="5" className="chart__dot" />
       </svg>
       {shown && (
         <p
-          className="chart__tip square square--dark"
+          className="chart__tip"
           style={{ left: `clamp(64px, ${x(shown.date)}px, calc(100% - 64px))`, top: Math.max(0, y(shown.rating) - 58) }}
           aria-hidden="true"
         >

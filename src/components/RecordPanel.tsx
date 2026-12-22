@@ -72,8 +72,8 @@ export function RecordPanel({ recent, today, week, session, perfs, loading }: Re
       ) : (
         <>
           <div className="pair">
-            <ColorSide label="With White" tone="light" rec={insights.white} />
-            <ColorSide label="With Black" tone="dark" rec={insights.black} />
+            <ColorSide label="With White" rec={insights.white} />
+            <ColorSide label="With Black" rec={insights.black} />
           </div>
           <dl className="facts facts--wide">
             <Fact k="Score" v={`${formatPoints(d.wins, d.draws)} out of ${d.total}${d.winRate === null ? '' : `, ${d.winRate}%`}`} />
@@ -112,11 +112,11 @@ function Fact({ k, v }: { k: string; v: string }) {
   );
 }
 
-function ColorSide({ label, tone, rec }: { label: string; tone: 'light' | 'dark'; rec: ColorRecord }) {
+function ColorSide({ label, rec }: { label: string; rec: ColorRecord }) {
   const total = rec.wins + rec.draws + rec.losses;
   const pct = (n: number) => (total ? Math.round((n / total) * 100) : 0);
   return (
-    <div className={`side square square--${tone}`}>
+    <div className="side">
       <h3 className="side__title">{label}</h3>
       {total === 0 ? (
         <p>No games.</p>

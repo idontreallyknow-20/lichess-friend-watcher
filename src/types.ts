@@ -47,27 +47,6 @@ export interface TvGame {
   color: GameColor;
 }
 
-export interface TvFeedPlayer {
-  name: string;
-  title: string | null;
-  rating: number | null;
-  /** Seconds on the clock when the last move was played. */
-  seconds: number;
-}
-
-/** The game on the main Lichess TV channel, as its live stream describes it. */
-export interface TvFeedGame {
-  id: string;
-  orientation: GameColor;
-  white: TvFeedPlayer;
-  black: TvFeedPlayer;
-  fen: string;
-  /** The last move, like "e2e4". */
-  lastMove: string | null;
-  /** Epoch ms the last message arrived: the running clock counts from here. */
-  at: number;
-}
-
 /** Aggregated win/loss/draw stats over a set of games. */
 export interface StatBlock {
   wins: number;

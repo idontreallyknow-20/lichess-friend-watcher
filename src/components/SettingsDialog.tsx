@@ -51,7 +51,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
   return (
     <dialog
       ref={ref}
-      className="settings square square--light"
+      className="settings"
       aria-labelledby="h-settings"
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
@@ -105,11 +105,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   checked={props.themeId === t.id}
                   onChange={() => props.onThemeChange(t.id)}
                 />
-                <svg viewBox="0 0 4 4" aria-hidden="true">
-                  <path d="M0 0h4v4H0z" fill={t.ground} />
-                  <path d="M1 1h1v1H1zM2 2h1v1H2z" fill={t.light} />
-                  <path d="M2 1h1v1H2zM1 2h1v1H1z" fill={t.dark} />
-                </svg>
+                <i style={{ background: `linear-gradient(0deg, ${t.ground} 12%, ${t.glow[0]} 46%, ${t.glow[1]} 70%, ${t.ground})` }} />
                 <span>{t.name}</span>
               </label>
             ))}

@@ -11,24 +11,25 @@ import { useRoster } from './hooks/useRoster';
 import { useStatus } from './hooks/useStatus';
 import { useTheme } from './hooks/useTheme';
 import { useTv } from './hooks/useTv';
-import { migrateBackground } from './theme/themes';
+import { getTheme, migrateBackground } from './theme/themes';
 import { formatClock } from './utils/format';
 import { computeSessions, currentSession } from './utils/sessions';
 import { computeStats, filterLastWeek, filterToday } from './utils/stats';
+import { computeTilt } from './utils/tilt';
 
 import { GamesBoard } from './components/GamesBoard';
 import { Hall } from './components/Hall';
 import { InstallButton } from './components/InstallButton';
-import { Mark } from './components/Mark';
 import { OpeningsCard } from './components/OpeningsCard';
 import { RecordPanel } from './components/RecordPanel';
 import { Roster } from './components/Roster';
 import { SearchBar } from './components/SearchBar';
-import { colorIn, Seat } from './components/Seat';
+import { Seat } from './components/Seat';
 import { SessionSheet } from './components/SessionSheet';
 import { SettingsDialog } from './components/SettingsDialog';
 import { SiteFooter } from './components/SiteFooter';
-import { TiltClock } from './components/TiltClock';
+import { Sky, type Mood } from './components/Sky';
+import { TiltMeter } from './components/TiltMeter';
 import { TrendCard } from './components/TrendCard';
 
 const MAX_RECENT = 8;
@@ -90,7 +91,7 @@ export default function App() {
   useEffect(() => {
     const root = document.documentElement;
     const photo = backgroundId === 'custom' && customBackground;
-    root.dataset.background = photo ? 'photo' : backgroundId === 'squares' ? 'squares' : 'plain';
+    root.dataset.background = photo ? 'photo' : 'plain';
     if (photo) root.style.setProperty('--photo', `url("${customBackground}")`);
     else root.style.removeProperty('--photo');
   }, [backgroundId, customBackground]);
@@ -107,9 +108,9 @@ export default function App() {
     setRefreshKey((k) => k + 1);
   }, [detectedAt]);
 
-  /** Change the view, let the clicked square grow into the seat, and add a history entry. */
+  /** Change the view, cross-fade to it, and add a history entry. */
   const go = useCallback(
-    (user: string | null, options: { example?: boolean; square?: HTMLElement } = {}) => {
+    (user: string | null, options: { example?: boolean } = {}) => {
       const apply = () => {
         setSearchError(null);
         setExample(!!options.example);
@@ -128,7 +129,6 @@ export default function App() {
         apply();
         return;
       }
-      if (options.square) options.square.style.setProperty('view-transition-name', 'seat');
       doc.startViewTransition(() => flushSync(apply));
     },
     [setWatched],
@@ -145,9 +145,9 @@ export default function App() {
 
   /** For names Lichess itself gave us, or that were checked before. */
   const watchKnown = useCallback(
-    (name: string, square?: HTMLElement) => {
+    (name: string) => {
       addRecent(name);
-      go(name, { square });
+      go(name);
     },
     [addRecent, go],
   );
@@ -248,6 +248,11 @@ export default function App() {
   const today = useMemo(() => computeStats(todayGames), [todayGames]);
   const isPlaying = status?.playing ?? false;
 
+  // The light behind the page is the answer to the question the app is for.
+  const theme = getTheme(themeId);
+  const heat = useMemo(() => computeTilt(games, sessionGapMin)?.score ?? 0, [games, sessionGapMin]);
+  const mood: Mood = inHall || !status ? 'idle' : status.playing ? (heat >= 56 ? 'tilting' : 'playing') : status.online ? 'online' : 'offline';
+
   const search = <SearchBar onSubmit={watchTyped} loading={searchLoading} error={searchError} compact={!inHall} />;
   const roster = (
     <Roster
@@ -280,6 +285,7 @@ export default function App() {
 
   return (
     <>
+      {backgroundId !== 'custom' && <Sky mood={mood} glow={theme.glow} ground={theme.ground} day={theme.scheme === 'light'} />}
       {inHall ? (
         <Hall
           tv={tv}
@@ -292,9 +298,8 @@ export default function App() {
       ) : (
         <>
           <header className="bar">
-            <h1 className="bar__brand">
+            <h1 className="bar__brand brand">
               <button onClick={() => go(null)} title="Back to all games">
-                <Mark />
                 Lichess Friend Watcher
               </button>
             </h1>
@@ -356,10 +361,9 @@ export default function App() {
                 gapMinutes={sessionGapMin}
                 onGapChange={setSessionGapMin}
                 isPlaying={isPlaying}
-                liveColor={colorIn(sample ? sample.summary : liveSummary, status?.name ?? '')}
                 loading={gamesState.loading}
               />
-              <TiltClock games={games} gapMinutes={sessionGapMin} loading={gamesState.loading} />
+              <TiltMeter games={games} gapMinutes={sessionGapMin} loading={gamesState.loading} />
             </div>
             <TrendCard
               games={games}

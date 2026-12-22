@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
-import type { GameColor, GameRecord, StatBlock } from '../types';
+import type { GameRecord, StatBlock } from '../types';
 import { useNow } from '../hooks/useNow';
 import { formatDuration, formatPoints, formatSigned, formatTime, plural } from '../utils/format';
 import { computeSessions, currentSession, sessionsToday } from '../utils/sessions';
 import { computeStats } from '../utils/stats';
-import { GameSquare } from './GameSquare';
+import { Light } from './Light';
+import { GameChip } from './GameChip';
 
 interface SessionSheetProps {
   games: GameRecord[];
@@ -12,8 +13,6 @@ interface SessionSheetProps {
   gapMinutes: number;
   onGapChange: (minutes: number) => void;
   isPlaying: boolean;
-  /** Colour in the game in progress, when Lichess has told us. */
-  liveColor: GameColor | null;
   loading: boolean;
 }
 
@@ -30,7 +29,7 @@ function wld(s: StatBlock) {
   return `${plural(s.wins, 'win')}, ${plural(s.losses, 'loss', 'losses')}, ${plural(s.draws, 'draw')}`;
 }
 
-export function SessionSheet({ games, today, gapMinutes, onGapChange, isPlaying, liveColor, loading }: SessionSheetProps) {
+export function SessionSheet({ games, today, gapMinutes, onGapChange, isPlaying, loading }: SessionSheetProps) {
   const now = useNow(1000);
   const gapMs = gapMinutes * 60_000;
 
@@ -69,13 +68,13 @@ export function SessionSheet({ games, today, gapMinutes, onGapChange, isPlaying,
           <ol className="sheet" aria-label="Games this session, oldest first">
             {session.games.map((g) => (
               <li key={g.id}>
-                <GameSquare game={g} />
+                <GameChip game={g} />
               </li>
             ))}
             {live && isPlaying && (
               <li>
-                <span className={`game game--live square square--${liveColor === 'black' ? 'dark' : liveColor === 'white' ? 'light' : 'vacant'}`}>
-                  <i className="flag" aria-hidden="true" />
+                <span className="game game--live">
+                  <Light state="playing" />
                   <span className="visually-hidden">Game in progress</span>
                 </span>
               </li>

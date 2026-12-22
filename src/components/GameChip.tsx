@@ -9,13 +9,10 @@ export function gameSummary(g: GameRecord): string {
   return `${WORD[g.result]} as ${g.color === 'white' ? 'White' : 'Black'} against ${g.opponent}${diff}`;
 }
 
-/**
- * One finished game, written the way a tournament crosstable does it: 1, ½ or 0,
- * on the colour the player had.
- */
-export function GameSquare({ game }: { game: GameRecord }) {
+/** One finished game: 1, a half or 0, the way a tournament table writes it. */
+export function GameChip({ game }: { game: GameRecord }) {
   return (
-    <span className={`game square square--${game.color === 'white' ? 'light' : 'dark'}`} title={gameSummary(game)}>
+    <span className={`game game--${game.result}`} title={gameSummary(game)}>
       <span aria-hidden="true">{MARK[game.result]}</span>
       <span className="visually-hidden">{gameSummary(game)}</span>
     </span>

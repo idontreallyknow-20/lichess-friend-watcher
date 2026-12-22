@@ -1,4 +1,5 @@
 import type { UserStatus } from '../types';
+import { Light, type LightState } from './Light';
 
 interface RosterProps {
   users: string[];
@@ -7,6 +8,8 @@ interface RosterProps {
   onSelect: (username: string) => void;
   onRemove: (username: string) => void;
 }
+
+const SAYS = { playing: 'In a game', online: 'Online', offline: 'Offline', unknown: 'Checking' };
 
 /** The players you have watched before, and what each one is doing. */
 export function Roster({ users, active, statuses, onSelect, onRemove }: RosterProps) {
@@ -18,16 +21,17 @@ export function Roster({ users, active, statuses, onSelect, onRemove }: RosterPr
         {users.map((user) => {
           const isActive = user.toLowerCase() === active?.toLowerCase();
           const status = statuses.find((s) => s.id === user.toLowerCase());
-          const state = status ? (status.playing ? 'playing' : status.online ? 'online' : 'offline') : '';
+          const state: LightState = status ? (status.playing ? 'playing' : status.online ? 'online' : 'offline') : 'unknown';
           return (
-            <li key={user} className="roster__item">
+            <li key={user} className={`roster__item roster__item--${state}`}>
               <button
                 className="roster__name"
                 aria-current={isActive ? 'true' : undefined}
                 onClick={() => onSelect(user)}
               >
-                {user}
-                {state && <span className={`roster__state roster__state--${state}`}>{state}</span>}
+                <Light state={state} />
+                <span className="roster__who">{user}</span>
+                <span className="roster__state">{SAYS[state]}</span>
               </button>
               <button className="roster__remove" aria-label={`Remove ${user}`} onClick={() => onRemove(user)}>
                 <svg viewBox="0 0 10 10" aria-hidden="true">
