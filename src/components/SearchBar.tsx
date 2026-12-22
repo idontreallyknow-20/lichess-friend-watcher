@@ -4,38 +4,46 @@ interface SearchBarProps {
   onSubmit: (username: string) => void;
   loading: boolean;
   error: string | null;
+  compact?: boolean;
 }
 
-export function SearchBar({ onSubmit, loading, error }: SearchBarProps) {
+export function SearchBar({ onSubmit, loading, error, compact }: SearchBarProps) {
   const [value, setValue] = useState('');
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = value.trim();
-    if (!trimmed) return;
-    onSubmit(trimmed);
+    if (trimmed) onSubmit(trimmed);
   };
 
   return (
-    <section className="card">
-      <h2 className="card__title">Watch a player</h2>
-      <form className="search" onSubmit={handleSubmit}>
+    <form className={`search ${compact ? 'search--compact' : ''}`} onSubmit={handleSubmit}>
+      <label className={compact ? 'visually-hidden' : 'search__label'} htmlFor="username">
+        Lichess username
+      </label>
+      <div className="search__row">
         <input
+          id="username"
           className="search__input"
           type="text"
-          placeholder="Lichess username…"
+          placeholder={compact ? 'Watch someone else' : undefined}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          aria-label="Lichess username"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'search-error' : undefined}
         />
-        <button className="btn btn--primary" type="submit" disabled={loading || !value.trim()}>
-          {loading ? 'Checking…' : 'Watch'}
+        <button className="btn" type="submit" disabled={loading}>
+          {loading ? 'Looking' : 'Watch'}
         </button>
-      </form>
-      {error && <p className="search__error" role="alert">{error}</p>}
-    </section>
+      </div>
+      {error && (
+        <p className="search__error" id="search-error" role="alert">
+          {error}
+        </p>
+      )}
+    </form>
   );
 }

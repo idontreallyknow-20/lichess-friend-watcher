@@ -1,206 +1,167 @@
 import { useMemo, useState } from 'react';
 import type { GameRecord } from '../types';
-import { computeOpeningTable, type OpeningTableRow } from '../utils/insights';
+import { plural } from '../utils/format';
+import { computeOpeningTable, winRate, type ColorRecord, type OpeningTableRow } from '../utils/insights';
+import { isSampleId } from '../utils/names';
 
 type SortKey = 'popular' | 'best' | 'worst' | 'white' | 'black' | 'opponent' | 'recent';
-type ColorSide = 'white' | 'black';
+type Side = 'white' | 'black';
 
-function colorTotal(rec: OpeningTableRow['white']) {
+const SORTS: [SortKey, string][] = [
+  ['popular', 'Most played'],
+  ['best', 'Best score'],
+  ['worst', 'Worst score'],
+  ['white', 'Best as White'],
+  ['black', 'Best as Black'],
+  ['opponent', 'Most losses'],
+  ['recent', 'Most recent'],
+];
+
+const PREVIEW = 8;
+
+function totalOf(rec: ColorRecord) {
   return rec.wins + rec.losses + rec.draws;
 }
 
-function recordText(row: OpeningTableRow) {
-  return `${row.wins}-${row.losses}-${row.draws}`;
-}
-
-function colorText(row: OpeningTableRow) {
-  const whiteTotal = colorTotal(row.white);
-  const blackTotal = colorTotal(row.black);
-  if (whiteTotal === 0 && blackTotal === 0) return 'N/A';
-  return `${whiteTotal}W / ${blackTotal}B`;
-}
-
-function rateFor(rec: OpeningTableRow['white']) {
-  const total = colorTotal(rec);
-  if (total === 0) return null;
-  return Math.round(((rec.wins + rec.draws * 0.5) / total) * 100);
+function percent(rate: number | null) {
+  return rate === null ? '' : `${rate}%`;
 }
 
 function lastPlayed(ts: number) {
   return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
-function colorRecommendation(openings: OpeningTableRow[], side: ColorSide, mode: 'best' | 'worst', minGames: number) {
-  const ranked = openings
-    .map((row) => {
-      const rec = row[side];
-      const total = colorTotal(rec);
-      const rate = rateFor(rec);
-      return { row, total, rate };
-    })
-    .filter((item) => item.rate !== null && item.total >= minGames);
-
-  ranked.sort((a, b) =>
-    mode === 'best'
-      ? (b.rate as number) - (a.rate as number) || b.total - a.total
-      : (a.rate as number) - (b.rate as number) || b.total - a.total,
+/** Best (dir 1) or worst (dir -1) opening for one colour, with enough games behind it. */
+function extreme(rows: OpeningTableRow[], side: Side, dir: 1 | -1, minGames: number) {
+  return (
+    rows
+      .filter((r) => totalOf(r[side]) >= Math.max(1, minGames))
+      .sort(
+        (a, b) =>
+          dir * ((winRate(b[side]) ?? 0) - (winRate(a[side]) ?? 0)) || totalOf(b[side]) - totalOf(a[side]),
+      )[0] ?? null
   );
-
-  return ranked[0] ?? null;
 }
 
 export function OpeningsCard({ games, loading }: { games: GameRecord[]; loading: boolean }) {
   const [sort, setSort] = useState<SortKey>('popular');
   const [minGames, setMinGames] = useState(3);
+  const [showAll, setShowAll] = useState(false);
   const openings = useMemo(() => computeOpeningTable(games), [games]);
-  const qualified = useMemo(
-    () => openings.filter((opening) => opening.total >= minGames),
-    [openings, minGames],
-  );
   const sorted = useMemo(() => {
-    const rows = [...qualified];
-    const colorRows = (side: ColorSide) =>
-      rows
-        .filter((row) => colorTotal(row[side]) >= minGames)
-        .sort(
-          (a, b) =>
-            (rateFor(b[side]) ?? -1) - (rateFor(a[side]) ?? -1) ||
-            colorTotal(b[side]) - colorTotal(a[side]) ||
-            b.total - a.total,
-        );
+    const rows = openings.filter((o) => o.total >= minGames);
     if (sort === 'best') return rows.sort((a, b) => b.winRate - a.winRate || b.total - a.total);
     if (sort === 'worst') return rows.sort((a, b) => a.winRate - b.winRate || b.total - a.total);
-    if (sort === 'white') return colorRows('white');
-    if (sort === 'black') return colorRows('black');
     if (sort === 'opponent') return rows.sort((a, b) => b.opponentWins - a.opponentWins || a.winRate - b.winRate);
     if (sort === 'recent') return rows.sort((a, b) => b.lastPlayed - a.lastPlayed);
+    if (sort === 'white' || sort === 'black') {
+      return rows
+        .filter((r) => totalOf(r[sort]) >= minGames)
+        .sort((a, b) => (winRate(b[sort]) ?? 0) - (winRate(a[sort]) ?? 0) || totalOf(b[sort]) - totalOf(a[sort]));
+    }
     return rows;
-  }, [minGames, qualified, sort]);
-
-  const favorite = openings[0] ?? null;
-  const best = [...qualified].sort((a, b) => b.winRate - a.winRate || b.total - a.total)[0] ?? null;
-  const danger =
-    [...qualified].sort((a, b) => a.winRate - b.winRate || b.opponentWins - a.opponentWins)[0] ?? null;
-  const whiteBest = colorRecommendation(openings, 'white', 'best', minGames);
-  const whiteWorst = colorRecommendation(openings, 'white', 'worst', minGames);
-  const blackBest = colorRecommendation(openings, 'black', 'best', minGames);
-  const blackWorst = colorRecommendation(openings, 'black', 'worst', minGames);
+  }, [minGames, openings, sort]);
+  const rows = showAll ? sorted : sorted.slice(0, PREVIEW);
 
   return (
-    <section className="card card--wide">
-      <div className="openings-head">
-        <h2 className="card__title">Openings{loading && <span className="card__loading"> · updating…</span>}</h2>
-        <div className="openings-controls">
-          <div className="seg" role="group" aria-label="Opening sort">
-            {[
-              ['popular', 'Most played'],
-              ['best', 'Best score'],
-              ['worst', 'Worst score'],
-              ['white', 'As White'],
-              ['black', 'As Black'],
-              ['opponent', 'Opponent success'],
-              ['recent', 'Recent'],
-            ].map(([id, label]) => (
-              <button
-                key={id}
-                className={`seg__btn ${sort === id ? 'seg__btn--active' : ''}`}
-                aria-pressed={sort === id}
-                onClick={() => setSort(id as SortKey)}
-              >
-                {label}
-              </button>
-            ))}
+    <section className="block" id="openings" aria-labelledby="h-openings">
+      <div className="block__head">
+        <h2 className="block__title" id="h-openings">
+          Openings
+        </h2>
+        {openings.length > 0 && (
+          <div className="block__controls">
+            <label className="inline-select">
+              Sort by
+              <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+                {SORTS.map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label.toLowerCase()}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="inline-select">
+              with at least
+              <select value={minGames} onChange={(e) => setMinGames(Number(e.target.value))}>
+                {[1, 2, 3, 5, 10].map((n) => (
+                  <option key={n} value={n}>
+                    {plural(n, 'game')}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
-          <div className="seg" role="group" aria-label="Minimum games">
-            {[1, 2, 3, 5, 10].map((value) => (
-              <button
-                key={value}
-                className={`seg__btn ${minGames === value ? 'seg__btn--active' : ''}`}
-                aria-pressed={minGames === value}
-                onClick={() => setMinGames(value)}
-              >
-                {value}+ games
-              </button>
-            ))}
-          </div>
-        </div>
+        )}
       </div>
 
       {openings.length === 0 ? (
-        <p className="empty">{loading ? 'Loading games…' : 'No opening data in the recent games.'}</p>
+        <p className="note">{loading ? 'Waiting for the games.' : 'No opening names in the recent games.'}</p>
       ) : (
         <>
-          <div className="opening-summary">
-            <div className="metric">
-              <span className="metric__k">Most played</span>
-              <span className="metric__v">{favorite ? favorite.name : 'N/A'}</span>
-            </div>
-            <div className="metric">
-              <span className="metric__k">Best scorer</span>
-              <span className="metric__v stat--positive">
-                {best ? `${best.name} (${best.winRate}%)` : 'N/A'}
-              </span>
-            </div>
-            <div className="metric">
-              <span className="metric__k">Opponent danger</span>
-              <span className="metric__v stat--negative">
-                {danger ? `${danger.name} (${danger.winRate}%)` : 'N/A'}
-              </span>
-            </div>
+          <div className="pair">
+            <Extremes side="white" rows={openings} minGames={minGames} />
+            <Extremes side="black" rows={openings} minGames={minGames} />
           </div>
 
-          <div className="opening-recs">
-            <OpeningRec title="Best as White" item={whiteBest} side="white" tone="pos" />
-            <OpeningRec title="Worst as White" item={whiteWorst} side="white" tone="neg" />
-            <OpeningRec title="Best as Black" item={blackBest} side="black" tone="pos" />
-            <OpeningRec title="Worst as Black" item={blackWorst} side="black" tone="neg" />
-          </div>
-
-          <p className="muted openings-filter-note">
-            {sorted.length === 0
-              ? `No openings with ${minGames}+ games${sort === 'white' ? ' as White' : sort === 'black' ? ' as Black' : ''}. Lower the minimum to see more.`
-              : `Showing ${sorted.length} opening${sorted.length === 1 ? '' : 's'} with at least ${minGames} game${minGames === 1 ? '' : 's'}.`}
-          </p>
-
-          {sorted.length > 0 && (
-          <div className="table-wrap">
-            <table className="games-table openings-table">
-              <thead>
-                <tr>
-                  <th>Opening</th>
-                  <th>Record</th>
-                  <th>Win rate</th>
-                  <th>Color use</th>
-                  <th>White %</th>
-                  <th>Black %</th>
-                  <th>Opp. wins</th>
-                  <th>Avg opp</th>
-                  <th>Last</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sorted.map((row) => (
-                  <tr key={row.name}>
-                    <td className="games-table__opponent">{row.name}</td>
-                    <td>{recordText(row)}</td>
-                    <td className={row.winRate >= 55 ? 'stat--positive' : row.winRate <= 45 ? 'stat--negative' : ''}>
-                      {row.winRate}%
-                    </td>
-                    <td>{colorText(row)}</td>
-                    <td>{rateFor(row.white) === null ? 'N/A' : `${rateFor(row.white)}%`}</td>
-                    <td>{rateFor(row.black) === null ? 'N/A' : `${rateFor(row.black)}%`}</td>
-                    <td className={row.opponentWins > row.wins ? 'stat--negative' : ''}>{row.opponentWins}</td>
-                    <td>{row.avgOpponent ?? 'N/A'}</td>
-                    <td>
-                      <a href={`https://lichess.org/${row.lastGameId}`} target="_blank" rel="noopener noreferrer">
-                        {lastPlayed(row.lastPlayed)}
-                      </a>
-                    </td>
+          {sorted.length === 0 ? (
+            <p className="note">No opening has {plural(minGames, 'game')} here. Lower the minimum to see more.</p>
+          ) : (
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Opening</th>
+                    <th scope="col">Games</th>
+                    <th scope="col">Score</th>
+                    <th scope="col" className="wide-only">
+                      Won, drew, lost
+                    </th>
+                    <th scope="col" className="mid-only">
+                      White
+                    </th>
+                    <th scope="col" className="mid-only">
+                      Black
+                    </th>
+                    <th scope="col" className="wide-only">
+                      Avg opponent
+                    </th>
+                    <th scope="col" className="mid-only">
+                      Last
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.name}>
+                      <th scope="row">{r.name}</th>
+                      <td>{r.total}</td>
+                      <td>{r.winRate}%</td>
+                      <td className="wide-only">
+                        {r.wins}, {r.draws}, {r.losses}
+                      </td>
+                      <td className="mid-only">{percent(winRate(r.white))}</td>
+                      <td className="mid-only">{percent(winRate(r.black))}</td>
+                      <td className="wide-only">{r.avgOpponent ?? ''}</td>
+                      <td className="mid-only">
+                        {isSampleId(r.lastGameId) ? (
+                          lastPlayed(r.lastPlayed)
+                        ) : (
+                          <a href={`https://lichess.org/${r.lastGameId}`} target="_blank" rel="noopener noreferrer">
+                            {lastPlayed(r.lastPlayed)}
+                          </a>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {sorted.length > PREVIEW && (
+            <button className="link" onClick={() => setShowAll((v) => !v)}>
+              {showAll ? 'Show fewer' : `Show all ${sorted.length} openings`}
+            </button>
           )}
         </>
       )}
@@ -208,33 +169,32 @@ export function OpeningsCard({ games, loading }: { games: GameRecord[]; loading:
   );
 }
 
-function OpeningRec({
-  title,
-  item,
-  side,
-  tone,
-}: {
-  title: string;
-  item: ReturnType<typeof colorRecommendation> | null;
-  side: ColorSide;
-  tone: 'pos' | 'neg';
-}) {
-  const rec = item?.row[side];
-  const rate = rec ? rateFor(rec) : null;
+function Extremes({ side, rows, minGames }: { side: Side; rows: OpeningTableRow[]; minGames: number }) {
+  const best = extreme(rows, side, 1, minGames);
+  const worst = extreme(rows, side, -1, minGames);
+  const line = (r: OpeningTableRow) => `${winRate(r[side])}% over ${plural(totalOf(r[side]), 'game')}`;
   return (
-    <div className="opening-rec">
-      <span className="opening-rec__k">{title}</span>
-      {item && rec && rate !== null ? (
-        <>
-          <span className={`opening-rec__name ${tone === 'pos' ? 'stat--positive' : 'stat--negative'}`}>
-            {item.row.name}
-          </span>
-          <span className="opening-rec__meta">
-            {rate}% over {item.total} game{item.total === 1 ? '' : 's'} ({rec.wins}-{rec.losses}-{rec.draws})
-          </span>
-        </>
+    <div className={`side square square--${side === 'white' ? 'light' : 'dark'}`}>
+      <h3 className="side__title">With {side === 'white' ? 'White' : 'Black'}</h3>
+      {best && worst ? (
+        <dl className="extremes">
+          <div>
+            <dt>Best</dt>
+            <dd>
+              {best.name} <span>{line(best)}</span>
+            </dd>
+          </div>
+          {worst !== best && (
+            <div>
+              <dt>Worst</dt>
+              <dd>
+                {worst.name} <span>{line(worst)}</span>
+              </dd>
+            </div>
+          )}
+        </dl>
       ) : (
-        <span className="opening-rec__meta">Not enough games yet.</span>
+        <p>Not enough games yet.</p>
       )}
     </div>
   );

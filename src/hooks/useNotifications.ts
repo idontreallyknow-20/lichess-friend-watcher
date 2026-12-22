@@ -20,8 +20,8 @@ function showNotification(title: string, url?: string, tag?: string): void {
 
   const options: NotificationOptions = {
     tag,
-    icon: '/favicon.svg',
-    badge: '/favicon.svg',
+    icon: './favicon.svg',
+    badge: './favicon.svg',
     data: url ? { url } : undefined,
   };
 
@@ -36,7 +36,7 @@ function showNotification(title: string, url?: string, tag?: string): void {
 
 function fallbackNotification(title: string, url?: string, tag?: string): void {
   try {
-    const n = new Notification(title, { tag, icon: '/favicon.svg' });
+    const n = new Notification(title, { tag, icon: './favicon.svg' });
     if (url) {
       n.onclick = () => {
         window.open(url, '_blank', 'noopener');
@@ -52,6 +52,8 @@ function fallbackNotification(title: string, url?: string, tag?: string): void {
  * Browser-notification handling for the watched user.
  *
  * - Notifies once when a new game starts ("{name} is playing").
+ * - Stays quiet about a game that was already running when you picked the
+ *   player: you can see that one.
  * - Never notifies twice for the same game id (tracked in a ref).
  * - Resets when the user stops playing, so the next game can notify again.
  */
@@ -60,6 +62,9 @@ export function useNotifications(status: UserStatus | null, soundEnabled = false
 
   // Last game id we already notified about. null = no active notified game.
   const lastNotifiedRef = useRef<string | null>(null);
+
+  // Player whose first reading we have already taken.
+  const seenPlayer = useRef<string | null>(null);
 
   // Keep the latest sound preference without re-running the notify effect.
   const soundRef = useRef(soundEnabled);
@@ -94,6 +99,12 @@ export function useNotifications(status: UserStatus | null, soundEnabled = false
     if (!status) return;
 
     const gameId = status.playing ? status.playingId : null;
+
+    if (seenPlayer.current !== status.id) {
+      seenPlayer.current = status.id;
+      lastNotifiedRef.current = gameId;
+      return;
+    }
 
     // Not playing -> reset so the next game can notify again.
     if (!gameId) {
