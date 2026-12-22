@@ -391,6 +391,10 @@ a:hover {
   .hall__intro {
     gap: 24px;
   }
+  /* the desk can be as narrow as 36vw: keep "Watcher" clear of the board */
+  .hall__title {
+    font-size: min(5.4rem, calc((36vw - 80px) * 0.26));
+  }
 }
 
 /* Your players */
