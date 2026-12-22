@@ -7,15 +7,14 @@ session record, tilt meter, rating trend and openings.
 
 Live at **[idontreallyknow-20.github.io/lichess-friend-watcher](https://idontreallyknow-20.github.io/lichess-friend-watcher)**.
 
-The home page plays the top game on Lichess TV on a 3D board, move by move, from
-the public TV stream. The board loads on its own after the page, and a browser
-without WebGL still gets both players and their clocks.
+The page is lit by what the player is doing: green in a game, blue online, grey
+offline, and ember when a session is going badly. The light is one small WebGL
+shader, and the page works without it.
 
 Spectating only: the app has no engine, never fetches evaluations and gives no
 chess advice. For the player you follow it shows results, not moves. "Spectate" hands you off to lichess.org for the board.
 
-Every square is a game: light when the player has White, dark when they have
-Black, marked 1, ½ or 0 once it is over. Add `?example` to the address for the
+Add `?example` to the address for the
 full dashboard with made-up sample data and no requests to Lichess.
 
 ## Run it

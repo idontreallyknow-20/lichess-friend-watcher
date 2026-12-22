@@ -18,7 +18,7 @@ export function SearchBar({ onSubmit, loading, error, compact }: SearchBarProps)
 
   return (
     <form className={`search ${compact ? 'search--compact' : ''}`} onSubmit={handleSubmit}>
-      <label className={compact ? 'visually-hidden' : 'search__label'} htmlFor="username">
+      <label className="visually-hidden" htmlFor="username">
         Lichess username
       </label>
       <div className="search__row">
@@ -26,7 +26,7 @@ export function SearchBar({ onSubmit, loading, error, compact }: SearchBarProps)
           id="username"
           className="search__input"
           type="text"
-          placeholder={compact ? 'Watch someone else' : undefined}
+          placeholder={compact ? 'Follow someone else' : 'Lichess username'}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           autoComplete="off"
@@ -36,7 +36,7 @@ export function SearchBar({ onSubmit, loading, error, compact }: SearchBarProps)
           aria-describedby={error ? 'search-error' : undefined}
         />
         <button className="btn" type="submit" disabled={loading}>
-          {loading ? 'Looking' : 'Watch'}
+          {loading ? 'Looking' : 'Follow'}
         </button>
       </div>
       {error && (

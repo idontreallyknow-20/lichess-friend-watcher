@@ -27,7 +27,7 @@ export function InstallButton() {
         Install app
       </button>
       {showHelp && !canInstall && (
-        <div className="install__help square square--light">
+        <div className="install__help">
           {iosSafari ? (
             <p>
               Tap the <strong>Share</strong> icon, then <strong>Add to Home Screen</strong>.

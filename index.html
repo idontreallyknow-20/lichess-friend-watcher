@@ -17,12 +17,12 @@
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <meta name="theme-color" content="#86b0cb" />
+    <meta name="theme-color" content="#06080c" />
     <script>
       // Put a saved theme on before the first paint.
       try {
         var t = JSON.parse(localStorage.getItem('lfw.theme'));
-        if (/^(hall|carbon|rosewood|night|pine)$/.test(t)) document.documentElement.dataset.theme = t;
+        if (/^(night|dusk|day)$/.test(t)) document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
 
@@ -108,39 +108,18 @@
     <div id="root">
       <!-- Static first paint for crawlers and no-JS visitors. React replaces it with the same content. -->
       <main class="hall">
-        <div class="hall__desk">
-          <div class="hall__tools"></div>
-          <div class="hall__intro">
-            <h1 class="hall__title">Lichess Friend Watcher</h1>
-            <p class="hall__copy">
-              See when a player is online, when their next game starts, and how their session is going. No engine, no advice.
-            </p>
-            <p>
-              Type any Lichess username to follow their session record, tilt meter, rating trend and openings, or pick
-              one of the top games on Lichess right now.
-            </p>
-            <noscript><p><strong>Lichess Friend Watcher needs JavaScript to load live data.</strong></p></noscript>
-          </div>
-          <p class="hall__key"></p>
+        <div class="hall__top"><p class="brand">Lichess Friend Watcher</p></div>
+        <div class="hall__intro">
+          <h1>Who's playing?</h1>
+          <p class="hall__copy">
+            Lichess Friend Watcher lights up when your friend starts a game, and shows how their session is really going.
+          </p>
+          <p class="note">
+            Type any Lichess username to follow their session record, tilt meter, rating trend and openings, or pick one
+            of the top games on Lichess right now.
+          </p>
+          <noscript><p><strong>Lichess Friend Watcher needs JavaScript to load live data.</strong></p></noscript>
         </div>
-        <ul class="wall" aria-hidden="true">
-          <li class="wall__cell square square--light" aria-hidden="true"></li>
-          <li class="wall__cell square square--dark" aria-hidden="true"></li>
-          <li class="wall__cell square square--light" aria-hidden="true"></li>
-          <li class="wall__cell square square--dark" aria-hidden="true"></li>
-          <li class="wall__cell square square--dark" aria-hidden="true"></li>
-          <li class="wall__cell square square--light" aria-hidden="true"></li>
-          <li class="wall__cell square square--dark" aria-hidden="true"></li>
-          <li class="wall__cell square square--light" aria-hidden="true"></li>
-          <li class="wall__cell square square--light" aria-hidden="true"></li>
-          <li class="wall__cell square square--dark" aria-hidden="true"></li>
-          <li class="wall__cell square square--light" aria-hidden="true"></li>
-          <li class="wall__cell square square--dark" aria-hidden="true"></li>
-          <li class="wall__cell square square--dark" aria-hidden="true"></li>
-          <li class="wall__cell square square--light" aria-hidden="true"></li>
-          <li class="wall__cell square square--dark" aria-hidden="true"></li>
-          <li class="wall__cell square square--light" aria-hidden="true"></li>
-        </ul>
       </main>
       <footer class="site-footer">
         <p class="site-footer__credit">Built by <a href="https://idontreallyknow-20.github.io" rel="author">Joseph Leung</a></p>

@@ -174,7 +174,7 @@ function Extremes({ side, rows, minGames }: { side: Side; rows: OpeningTableRow[
   const worst = extreme(rows, side, -1, minGames);
   const line = (r: OpeningTableRow) => `${winRate(r[side])}% over ${plural(totalOf(r[side]), 'game')}`;
   return (
-    <div className={`side square square--${side === 'white' ? 'light' : 'dark'}`}>
+    <div className="side">
       <h3 className="side__title">With {side === 'white' ? 'White' : 'Black'}</h3>
       {best && worst ? (
         <dl className="extremes">

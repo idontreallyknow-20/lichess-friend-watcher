@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <path fill="#f3f8fa" d="M0 0h16v16H0zM16 16h16v16H16z"/>
-  <path fill="#13232e" d="M16 0h16v16H16z"/>
-  <path fill="#d3202f" d="M0 16h16v16H0z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="g"><stop offset="0" stop-color="#35e6a2" stop-opacity=".75"/><stop offset="1" stop-color="#35e6a2" stop-opacity="0"/></radialGradient></defs><rect width="64" height="64" rx="15" fill="#06080c"/><circle cx="32" cy="32" r="28" fill="url(#g)"/><circle cx="32" cy="32" r="11" fill="#5ff5bb"/></svg>

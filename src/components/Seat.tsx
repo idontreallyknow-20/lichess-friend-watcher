@@ -5,6 +5,7 @@ import type { GameColor, GameRecord, UserStatus } from '../types';
 import { formatDuration, formatSigned, timeAgo } from '../utils/format';
 import { fitName, isSampleId } from '../utils/names';
 import { speedLabel } from '../utils/speeds';
+import { Light, type LightState } from './Light';
 
 interface SeatProps {
   username: string;
@@ -21,10 +22,6 @@ interface SeatProps {
 const RESULT: Record<GameRecord['result'], string> = { win: 'Won', loss: 'Lost', draw: 'Drew' };
 const NAME = { white: 'White', black: 'Black' };
 
-function toneOf(color: GameColor) {
-  return color === 'white' ? 'light' : 'dark';
-}
-
 /** Which colour a player has in a game, or null when the summary does not say. */
 export function colorIn(summary: LiveGameSummary | null, name: string): GameColor | null {
   if (summary?.white.name.toLowerCase() === name.toLowerCase()) return 'white';
@@ -32,7 +29,7 @@ export function colorIn(summary: LiveGameSummary | null, name: string): GameColo
   return null;
 }
 
-/** The table you are sitting at: your player on one square, the opponent on the other. */
+/** Who you are following and what they are doing this second. */
 export function Seat({
   username,
   status,
@@ -68,106 +65,73 @@ export function Seat({
   const profile = `https://lichess.org/@/${encodeURIComponent(name)}`;
   const sample = gameId !== null && isSampleId(gameId);
 
-  const mine = status?.playing
-    ? `square--${color ? toneOf(color) : 'light'}`
-    : status?.online
-      ? 'square--light'
-      : 'square--vacant';
+  const light: LightState = unknown || !status ? 'unknown' : status.playing ? 'playing' : status.online ? 'online' : 'offline';
 
   return (
     <section className="seat" aria-label="Right now">
-      <div className={`seat__side square ${mine}`} style={{ viewTransitionName: 'seat' }}>
-        <p className="seat__top" role="status">
-          {status?.playing && <i className="flag" aria-hidden="true" />}
-          {state}
-        </p>
-        <div>
-          <h2 className="seat__name" style={fitName(name, 12.5)}>
-            {sample ? (
-              name
-            ) : (
-              <a href={profile} target="_blank" rel="noopener noreferrer">
-                {name}
-              </a>
-            )}
-          </h2>
-          <p className="seat__meta">
-            {unknown
-              ? 'No player has this name. Check the spelling, or that the account is still open.'
-              : me
-                ? `${NAME[color as GameColor]}${me.rating ? `, rated ${me.rating}` : ''}`
-                : status
-                  ? status.playing
-                    ? 'In a game'
-                    : status.online
-                      ? 'Between games. This page changes when the next one starts.'
-                      : 'This page keeps checking, so you can leave it open.'
-                  : (error ?? 'Asking Lichess.')}
-          </p>
-        </div>
-        <div className="seat__foot">{alert}</div>
-      </div>
+      <p className="seat__state" role="status">
+        <Light state={light} />
+        {state}
+      </p>
+      <h2 className="seat__name" style={fitName(name, 15)}>
+        {sample ? (
+          name
+        ) : (
+          <a href={profile} target="_blank" rel="noopener noreferrer">
+            {name}
+          </a>
+        )}
+      </h2>
 
       {gameId ? (
-        <div className={`seat__side square square--${color ? toneOf(color === 'white' ? 'black' : 'white') : 'dark'}`}>
-          <p className="seat__top">
-            {summary?.kind ?? 'Game in progress'}
-            <span className="seat__time">
-              {gameDetectedAt ? `watched for ${formatDuration(now - gameDetectedAt)}` : 'just started watching'}
-            </span>
-          </p>
-          <div>
-            <p className="seat__name" style={fitName(them?.name ?? 'Opponent', 12.5)}>
-              {them?.name ?? 'Opponent'}
-            </p>
-            <p className="seat__meta">
-              {them && color
-                ? `${NAME[color === 'white' ? 'black' : 'white']}${them.rating ? `, rated ${them.rating}` : ''}`
-                : 'Lichess has not named the opponent yet.'}
-            </p>
-          </div>
-          <div className="seat__foot">
-            {sample ? (
-              <p>With a real player, a button here opens the live board on lichess.org.</p>
+        <>
+          <p className="seat__line">
+            {them && color ? (
+              <>
+                {me?.rating && `${me.rating}, with ${NAME[color]}, `}against <b>{them.name}</b>
+                {them.rating ? `, ${them.rating}` : ''}
+              </>
             ) : (
-              <a className="btn" href={`https://lichess.org/${gameId}`} target="_blank" rel="noopener noreferrer">
-                Spectate on Lichess
-              </a>
+              'Lichess has not named the opponent yet.'
             )}
-          </div>
-        </div>
-      ) : last ? (
-        <div className={`seat__side square square--${toneOf(last.color)}`}>
-          <p className="seat__top">
-            Last game
-            <span className="seat__time">{timeAgo(last.endTime, now)}</span>
           </p>
-          <div>
-            <p className="seat__name" style={fitName(`${RESULT[last.result]} as ${NAME[last.color]}`, 12.5)}>
-              {RESULT[last.result]} as {NAME[last.color]}
-            </p>
-            <p className="seat__meta">
-              Against {last.opponent}
-              {last.opponentRating ? ` (${last.opponentRating})` : ''}, {speedLabel(last.speed).toLowerCase()}{' '}
-              {last.timeControl}
-              {last.ratingDiff !== null && `, ${formatSigned(last.ratingDiff)} rating`}
-            </p>
-          </div>
-          <div className="seat__foot">
-            <a className="btn" href={`https://lichess.org/${last.id}`} target="_blank" rel="noopener noreferrer">
-              Open it on Lichess
-            </a>
-          </div>
-        </div>
-      ) : (
-        <div className="seat__side square square--dark">
-          <p className="seat__top">Last game</p>
           <p className="seat__meta">
-            {gamesLoading ? 'Fetching recent games.' : unknown ? 'Nothing to show.' : 'No finished games found.'}
+            {summary?.kind ?? 'Game in progress'}
+            {gameDetectedAt ? `, on for ${formatDuration(now - gameDetectedAt)}` : ''}
           </p>
-          <div className="seat__foot" />
-        </div>
+        </>
+      ) : (
+        <>
+          <p className="seat__line">
+            {unknown
+              ? 'No player has this name. Check the spelling, or that the account is still open.'
+              : last
+                ? `${RESULT[last.result]} the last one against ${last.opponent}${last.ratingDiff !== null ? `, ${formatSigned(last.ratingDiff)}` : ''}.`
+                : gamesLoading
+                  ? 'Fetching recent games.'
+                  : 'No finished games found.'}
+          </p>
+          <p className="seat__meta">
+            {last && `${timeAgo(last.endTime, now)}, ${speedLabel(last.speed).toLowerCase()} ${last.timeControl}. `}
+            {status && !unknown && 'Leave this open and it lights up when the next game starts.'}
+            {!status && !unknown && (error ?? 'Asking Lichess.')}
+          </p>
+        </>
       )}
+
+      <div className="seat__foot">
+        {gameId && !sample && (
+          <a className="btn" href={`https://lichess.org/${gameId}`} target="_blank" rel="noopener noreferrer">
+            Spectate on Lichess
+          </a>
+        )}
+        {!gameId && last && !isSampleId(last.id) && (
+          <a className="btn btn--quiet" href={`https://lichess.org/${last.id}`} target="_blank" rel="noopener noreferrer">
+            Open that game
+          </a>
+        )}
+        {alert}
+      </div>
     </section>
   );
 }
