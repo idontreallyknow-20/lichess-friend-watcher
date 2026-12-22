@@ -306,6 +306,109 @@ a:hover {
   max-width: 44ch;
   color: var(--fg-2);
 }
+/* The live board: the top game on Lichess, in 3D */
+.live {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1 / 1.12;
+}
+.live__board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.live[data-state='ready'] .live__board {
+  opacity: 1;
+}
+.live[data-state='flat'] {
+  aspect-ratio: auto;
+  min-height: 180px;
+}
+.live__wait {
+  position: absolute;
+  left: 20px;
+  bottom: 14px;
+  max-width: 40ch;
+  color: var(--fg-2);
+}
+.live__player {
+  position: absolute;
+  display: flex;
+  align-items: stretch;
+  max-width: calc(100% - 40px);
+}
+.live__player--far {
+  left: 20px;
+  top: 10px;
+}
+.live__player--near {
+  right: 20px;
+  bottom: 10px;
+}
+.live__player button {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 11px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.live__player button:hover .live__name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.live__player button:focus-visible {
+  outline: 4px solid var(--red);
+  outline-offset: -4px;
+}
+.live__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.live__rating {
+  color: var(--fg-2);
+}
+.live__clock {
+  display: grid;
+  place-items: center;
+  min-width: 5.2ch;
+  padding: 0 14px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--fg-2);
+  border-left: 1px solid var(--rule);
+}
+.live__clock[data-running] {
+  color: var(--fg);
+}
+.live__clock[data-running][data-low] {
+  background: var(--red);
+  color: #fff;
+}
+.also {
+  grid-column: 1 / -1;
+  padding-top: 40px;
+}
+.also__head {
+  display: grid;
+  gap: 8px 40px;
+  padding: 0 20px 24px;
+}
+.also__head h2 {
+  font-size: clamp(1.8rem, 4vw, 2.75rem);
+  letter-spacing: -0.02em;
+}
+
 .wall {
   display: grid;
   align-content: start;
@@ -381,8 +484,31 @@ a:hover {
   }
 }
 @media (min-width: 900px) {
+  .wall {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .live {
+    aspect-ratio: auto;
+    height: 100svh;
+    min-height: 560px;
+    max-height: 1100px;
+  }
+  .live__player--far {
+    left: 0;
+    top: 28px;
+  }
+  .live__player--near {
+    right: 40px;
+    bottom: 32px;
+  }
+  .also__head {
+    grid-template-columns: auto minmax(0, 44ch);
+    justify-content: space-between;
+    align-items: end;
+    padding: 0 40px 28px;
+  }
   .hall {
-    grid-template-columns: minmax(0, 1fr) min(100svh, 64vw);
+    grid-template-columns: 36vw minmax(0, 1fr);
   }
   .hall__desk {
     padding: 28px 40px 32px;
