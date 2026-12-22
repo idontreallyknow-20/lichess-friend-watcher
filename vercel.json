@@ -1,0 +1,5 @@
+{
+  "redirects": [
+    { "source": "/:path*", "destination": "https://idontreallyknow-20.github.io/lichess-friend-watcher/", "permanent": true }
+  ]
+}
